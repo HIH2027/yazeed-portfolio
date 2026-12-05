@@ -271,6 +271,7 @@
       { group: ['Go to', 'انتقل إلى'], label: ['Experience', 'الخبرات'], run: go('experience') },
       { group: ['Go to', 'انتقل إلى'], label: ['Contact', 'تواصل'], run: go('contact') },
       { group: ['Projects', 'المشاريع'], label: ['Open WhySOAP', 'افتح WhySOAP'], hint: 'whysoap.app', run: open('https://whysoap.app') },
+      { group: ['Projects', 'المشاريع'], label: ['See the Vascodipine deck', 'شاهد عرض فاسكوديبين'], hint: 'slideshare.net', run: open('https://www.slideshare.net/slideshow/vascodipine-product-strategy-branding-proposa/288931951') },
       { group: ['Projects', 'المشاريع'], label: ['Open the SPSSC website', 'افتح موقع الفرع الطلابي'], hint: 'spssc.org', run: open('https://spssc.org') },
       { group: ['Projects', 'المشاريع'], label: ['Take the HIH7 quiz', 'جرّب اختبار الهاكاثون'], hint: 'hih7quiz.site', run: open('https://hih7quiz.site') },
       { group: ['Projects', 'المشاريع'], label: ['Open Plants of the Kingdom', 'افتح نباتات المملكة'], hint: 'spssc.vercel.app', run: open('https://spssc.vercel.app') },
