@@ -234,218 +234,6 @@
     });
   }
 
-  /* ── XO ───────────────────────────────────────────────────────
-     You are X; the first move alternates between you and the computer.
-     The computer always takes a win and always blocks yours, opens in a
-     corner, and otherwise plays a perfect move except for a rare slip.
-     Simulated against a casual player (spots most wins, misses some
-     blocks) this wins about two games in three; a player who knows the
-     game can still always force a draw. */
-
-  var XO_LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
-  var XO_SLIP = 0.08;   // chance of a non-perfect move when nothing is urgent
-
-  var XO_TEXT = {
-    turn:  ['Your move.', 'دورك.'],
-    mine:  ['I start this round.', 'أبدأ أنا هذه الجولة.'],
-    think: ['Thinking…', 'أفكّر…'],
-    win:   ['You win. Nicely done.', 'فزت. أحسنت.'],
-    lose:  ['I win this one.', 'فزتُ هذه المرة.'],
-    draw:  ['A draw. Another round?', 'تعادل. جولة أخرى؟']
-  };
-
-  var XO_SVG = {
-    X: '<svg class="mark-x" viewBox="0 0 100 100" aria-hidden="true"><line x1="18" y1="18" x2="82" y2="82"/><line x1="82" y1="18" x2="18" y2="82"/></svg>',
-    O: '<svg class="mark-o" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34"/></svg>'
-  };
-
-  function xoWinner(board) {
-    for (var i = 0; i < XO_LINES.length; i++) {
-      var l = XO_LINES[i];
-      if (board[l[0]] && board[l[0]] === board[l[1]] && board[l[0]] === board[l[2]]) {
-        return { mark: board[l[0]], line: l };
-      }
-    }
-    return board.indexOf(null) === -1 ? { mark: 'draw', line: [] } : null;
-  }
-
-  // Plain minimax; the board is only 3×3, so no pruning is needed.
-  function xoScore(board, turn, depth) {
-    var result = xoWinner(board);
-    if (result) return result.mark === 'O' ? 10 - depth : result.mark === 'X' ? depth - 10 : 0;
-
-    var best = turn === 'O' ? -Infinity : Infinity;
-    for (var i = 0; i < 9; i++) {
-      if (board[i]) continue;
-      board[i] = turn;
-      var score = xoScore(board, turn === 'O' ? 'X' : 'O', depth + 1);
-      board[i] = null;
-      best = turn === 'O' ? Math.max(best, score) : Math.min(best, score);
-    }
-    return best;
-  }
-
-  // The square that completes a line for `mark`, if there is one.
-  function xoFinisher(board, mark) {
-    for (var i = 0; i < 9; i++) {
-      if (board[i]) continue;
-      board[i] = mark;
-      var wins = xoWinner(board);
-      board[i] = null;
-      if (wins && wins.mark === mark) return i;
-    }
-    return -1;
-  }
-
-  function xoPick(board) {
-    var empty = [];
-    board.forEach(function (v, i) { if (!v) empty.push(i); });
-
-    var win = xoFinisher(board, 'O');
-    if (win !== -1) return win;
-    var block = xoFinisher(board, 'X');
-    if (block !== -1) return block;
-
-    // Opening a corner sets the most traps for a casual player.
-    if (empty.length === 9) return [0, 2, 6, 8][Math.floor(Math.random() * 4)];
-    if (Math.random() < XO_SLIP) return empty[Math.floor(Math.random() * empty.length)];
-
-    // Among equally good moves pick at random, so games don't repeat.
-    var best = -Infinity, moves = [];
-    empty.forEach(function (i) {
-      board[i] = 'O';
-      var score = xoScore(board, 'X', 1);
-      board[i] = null;
-      if (score > best) { best = score; moves = [i]; }
-      else if (score === best) moves.push(i);
-    });
-    return moves[Math.floor(Math.random() * moves.length)];
-  }
-
-  function initXO() {
-    var grid = document.getElementById('xo');
-    var status = document.getElementById('xo-status');
-    var reset = document.getElementById('xo-reset');
-    if (!grid || !status || !reset) return;
-
-    var tally = { X: 0, O: 0, draw: 0 };
-    var tallyEl = {
-      X: document.getElementById('xo-score-x'),
-      O: document.getElementById('xo-score-o'),
-      draw: document.getElementById('xo-score-d')
-    };
-    var board, locked, pending, cells = [];
-    var round = 0;   // finished games so far: even → you start, odd → the computer does
-
-    for (var i = 0; i < 9; i++) {
-      var cell = document.createElement('button');
-      cell.type = 'button';
-      cell.className = 'xo__cell';
-      cell.dataset.index = String(i);
-      grid.appendChild(cell);
-      cells.push(cell);
-    }
-
-    function where(i, ar) {
-      var row = Math.floor(i / 3) + 1, col = i % 3 + 1;
-      return ar ? 'الصف ' + row + '، العمود ' + col : 'row ' + row + ', column ' + col;
-    }
-
-    // `played` (optional) says where the computer just moved, so screen
-    // reader users hear the move and not only whose turn it is.
-    function say(key, played) {
-      var en = XO_TEXT[key][0], ar = XO_TEXT[key][1];
-      if (played !== undefined) {
-        en = 'I played ' + where(played) + '. ' + en;
-        ar = 'لعبتُ في ' + where(played, true) + '. ' + ar;
-      }
-      status.innerHTML = '<span lang="en">' + en + '</span><span lang="ar">' + ar + '</span>';
-    }
-
-    function label(i) {
-      var ar = root.dataset.lang === 'ar';
-      var state = board[i] || (ar ? 'فارغ' : 'empty');
-      return where(i, ar).replace(/^r/, 'R') + (ar ? '، ' : ', ') + state;
-    }
-
-    // aria-disabled rather than disabled: a disabled button drops keyboard
-    // focus to <body> on every move.
-    function render() {
-      grid.setAttribute('aria-label', root.dataset.lang === 'ar' ? 'لوحة XO' : 'XO board');
-      cells.forEach(function (cell, i) {
-        cell.setAttribute('aria-disabled', String(locked || !!board[i]));
-        cell.setAttribute('aria-label', label(i));
-      });
-    }
-
-    function place(i, mark) {
-      board[i] = mark;
-      cells[i].innerHTML = XO_SVG[mark];
-    }
-
-    function finish(result, played) {
-      locked = true;
-      round += 1;   // next round, the other side opens
-      result.line.forEach(function (i) { cells[i].classList.add('is-win'); });
-      tally[result.mark] += 1;
-      var el = tallyEl[result.mark];
-      el.textContent = String(tally[result.mark]);
-      el.classList.remove('bump');
-      void el.offsetWidth;   // restart the animation
-      el.classList.add('bump');
-      say(result.mark === 'X' ? 'win' : result.mark === 'O' ? 'lose' : 'draw', played);
-      render();
-    }
-
-    function computerMove() {
-      locked = true;
-      render();
-      pending = window.setTimeout(function () {
-        var move = xoPick(board);
-        place(move, 'O');
-        locked = false;
-        var after = xoWinner(board);
-        if (after) { finish(after, move); return; }
-        say('turn', move);
-        render();
-      }, reduceMotion.matches ? 0 : 420);
-    }
-
-    function start() {
-      window.clearTimeout(pending);   // a pending computer move must not land on the new board
-      board = [null, null, null, null, null, null, null, null, null];
-      locked = false;
-      cells.forEach(function (cell) { cell.innerHTML = ''; cell.classList.remove('is-win'); });
-      var computerFirst = round % 2 === 1;
-      if (computerFirst) {
-        say('mine');
-        computerMove();
-      } else {
-        say('turn');
-        render();
-      }
-    }
-
-    grid.addEventListener('click', function (event) {
-      var cell = event.target.closest('.xo__cell');
-      if (!cell || locked) return;
-      var i = Number(cell.dataset.index);
-      if (board[i]) return;
-
-      place(i, 'X');
-      var result = xoWinner(board);
-      if (result) { finish(result); return; }
-
-      say('think');
-      computerMove();
-    });
-
-    reset.addEventListener('click', start);
-    var langToggle = document.getElementById('lang-toggle');
-    if (langToggle) langToggle.addEventListener('click', render);
-    start();
-  }
-
   /* ── Command menu ─────────────────────────────────────────────
      Ctrl/⌘ K, or the header button. Theme and language reuse the
      existing toggles so there is one code path for each. */
@@ -480,17 +268,18 @@
     var commands = [
       { group: ['Go to', 'انتقل إلى'], label: ['Work', 'الأعمال'], run: go('work') },
       { group: ['Go to', 'انتقل إلى'], label: ['About', 'نبذة'], run: go('about') },
+      { group: ['Go to', 'انتقل إلى'], label: ['Experience', 'الخبرات'], run: go('experience') },
       { group: ['Go to', 'انتقل إلى'], label: ['Contact', 'تواصل'], run: go('contact') },
-      { group: ['Go to', 'انتقل إلى'], label: ['Play XO', 'العب XO'], run: go('play') },
       { group: ['Projects', 'المشاريع'], label: ['Open WhySOAP', 'افتح WhySOAP'], hint: 'whysoap.app', run: open('https://whysoap.app') },
+      { group: ['Projects', 'المشاريع'], label: ['Open the SPSSC website', 'افتح موقع الفرع الطلابي'], hint: 'spssc.org', run: open('https://spssc.org') },
+      { group: ['Projects', 'المشاريع'], label: ['Take the HIH7 quiz', 'جرّب اختبار الهاكاثون'], hint: 'hih7quiz.site', run: open('https://hih7quiz.site') },
       { group: ['Projects', 'المشاريع'], label: ['Open Plants of the Kingdom', 'افتح نباتات المملكة'], hint: 'spssc.vercel.app', run: open('https://spssc.vercel.app') },
-      { group: ['Projects', 'المشاريع'], label: ['Open the HIH7 website', 'افتح موقع الهاكاثون'], run: open('https://hih2027.github.io/Health-Innovation-hackathon/') },
-      { group: ['Projects', 'المشاريع'], label: ['Open Atheera', 'افتح أثيرا'], hint: 'atheera-rho.vercel.app', run: open('https://atheera-rho.vercel.app') },
       { group: ['Settings', 'الإعدادات'], label: ['Switch theme', 'تبديل المظهر'], run: click('theme-toggle') },
       { group: ['Settings', 'الإعدادات'], label: ['Switch language', 'تبديل اللغة'], hint: 'EN / عربي', run: click('lang-toggle') },
       { group: ['Contact', 'تواصل'], label: ['Request my CV', 'اطلب سيرتي الذاتية'], run: function () { requestCv(trigger); window.location.href = cvMailto(); } },
       { group: ['Contact', 'تواصل'], label: ['Copy email', 'انسخ البريد'], hint: 'binthnayan@gmail.com', run: function () { copyEmail(trigger); } },
-      { group: ['Contact', 'تواصل'], label: ['Open LinkedIn', 'افتح LinkedIn'], run: open('https://www.linkedin.com/in/yazeedbinthnayan') }
+      { group: ['Contact', 'تواصل'], label: ['Open LinkedIn', 'افتح LinkedIn'], run: open('https://www.linkedin.com/in/yazeedbinthnayan') },
+      { group: ['Contact', 'تواصل'], label: ['Open X', 'افتح X'], hint: '@Ythnayan', run: open('https://x.com/Ythnayan') }
     ];
 
     var shown = [];
@@ -738,7 +527,6 @@
     initStringTune,
     initProgress,
     initCardGlow,
-    initXO,
     initCommandMenu,
     initCopyEmail,
     initCvRequest,
