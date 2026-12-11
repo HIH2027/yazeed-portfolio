@@ -28,10 +28,11 @@ const salt = crypto.randomBytes(16);
 const hash = crypto.scryptSync(p1, salt, 32, { N, r, p, maxmem: 256 * 1024 * 1024 });
 const secret = crypto.randomBytes(48).toString('base64url');
 
-console.log('\nPaste these into Vercel (Production and Preview), then redeploy:\n');
-console.log(`ADMIN_USER       ${user}`);
-console.log(`ADMIN_PASS_HASH  scrypt$${N}$${r}$${p}$${salt.toString('base64')}$${hash.toString('base64')}`);
-console.log(`SESSION_SECRET   ${secret}`);
-console.log('DATA_REPO        HIH2027/yazeed-command-center');
-console.log('GITHUB_TOKEN     (create it on GitHub; see admin/README.md)\n');
+const line = (k, v) => console.log(`\n${k}\n${v}`);
+console.log('\nIn Vercel, add each one separately: the name in "Key", the line under it in "Value".');
+console.log('Do not use the multi-line .env paste for these.');
+line('ADMIN_USER', user);
+line('ADMIN_PASS_HASH', `scrypt:${N}:${r}:${p}:${salt.toString('base64')}:${hash.toString('base64')}`);
+line('SESSION_SECRET', secret);
+console.log('\nThen redeploy. Check a hash any time with:  node tools/check-login.mjs');
 console.log('Close this window when you are done; the values are not stored anywhere.');

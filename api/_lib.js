@@ -61,7 +61,7 @@ function session(req) {
   if (!equal(mac, good)) return null;
   let p;
   try { p = JSON.parse(unb64u(body).toString('utf8')); } catch (e) { return null; }
-  if (!p || p.u !== process.env.ADMIN_USER || typeof p.exp !== 'number' || p.exp < Date.now() / 1000) return null;
+  if (!p || p.u !== envUser() || typeof p.exp !== 'number' || p.exp < Date.now() / 1000) return null;
   return p;
 }
 
@@ -75,9 +75,13 @@ function clearSession(res) {
   res.setHeader('Set-Cookie', `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`);
 }
 
+const envUser = () => String(process.env.ADMIN_USER || '').trim();
+
 function verifyPassword(pass) {
-  // format: scrypt$N$r$p$saltB64$hashB64
-  const parts = String(process.env.ADMIN_PASS_HASH || '').split('$');
+  // format: scrypt:N:r:p:saltB64:hashB64  (older scrypt$N$r$p$salt$hash still accepted).
+  // ":" is preferred because some .env pasting tools expand "$32768" as a variable and break the hash.
+  const raw = String(process.env.ADMIN_PASS_HASH || '').replace(/\s+/g, '');
+  const parts = raw.split(raw.startsWith('scrypt:') ? ':' : '$');
   if (parts.length !== 6 || parts[0] !== 'scrypt') return false;
   const N = +parts[1], r = +parts[2], p = +parts[3];
   const salt = Buffer.from(parts[4], 'base64'), want = Buffer.from(parts[5], 'base64');
@@ -150,4 +154,4 @@ function guard(req, res, { mutate } = {}) {
   return s;
 }
 
-module.exports = { configured, send, session, setSession, clearSession, verifyPassword, sameOrigin, readBody, ghGet, ghPut, guard, equal };
+module.exports = { envUser, configured, send, session, setSession, clearSession, verifyPassword, sameOrigin, readBody, ghGet, ghPut, guard, equal };

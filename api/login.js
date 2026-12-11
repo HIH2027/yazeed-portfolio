@@ -18,13 +18,13 @@ module.exports = async (req, res) => {
 
   let body;
   try { body = await L.readBody(req, 4096); } catch (e) { return L.send(res, 400, { error: 'bad_body' }); }
-  const user = String(body.user || ''), pass = String(body.pass || '');
+  const user = String(body.user || '').trim(), pass = String(body.pass || '');
 
-  const okUser = L.equal(user, process.env.ADMIN_USER);
+  const okUser = L.equal(user, L.envUser());
   const okPass = L.verifyPassword(pass); // always run, so timing doesn't reveal the username
   if (okUser && okPass) {
     fails.delete(ip);
-    L.setSession(res, process.env.ADMIN_USER);
+    L.setSession(res, L.envUser());
     return L.send(res, 200, { ok: true });
   }
   const n = (f ? f.n : 0) + 1;
