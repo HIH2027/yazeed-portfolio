@@ -36,12 +36,14 @@ async function boot() {
 }
 function showLogin(msg) {
   $('login').hidden = false; $('side').hidden = true; $('main').hidden = true;
-  $('le').textContent = msg || ''; $('lcrown').innerHTML = DH.shurfat('#B4623A', 400, 14);
+  $('le').textContent = msg || '';
   $('lu').focus();
 }
 $('lf').addEventListener('submit', async ev => {
-  ev.preventDefault(); $('le').textContent = '';
-  const r = await api('/api/login', { method: 'POST', body: JSON.stringify({ user: $('lu').value, pass: $('lp').value }) });
+  ev.preventDefault(); $('le').textContent = ''; $('lb').disabled = true; $('lb').textContent = 'Signing in…';
+  const r = await api('/api/login', { method: 'POST', body: JSON.stringify({ user: $('lu').value, pass: $('lp').value }) }).catch(() => null);
+  $('lb').disabled = false; $('lb').textContent = 'Sign in';
+  if (!r) { $('le').textContent = 'No connection. Try again.'; return; }
   $('lp').value = '';
   if (r.status === 200) { $('login').hidden = true; await load(); return; }
   const j = await r.json().catch(() => ({}));
@@ -49,12 +51,21 @@ $('lf').addEventListener('submit', async ev => {
 });
 async function logout() { await api('/api/logout', { method: 'POST' }); D = null; showLogin('Signed out.'); }
 
+/* ---------- private fonts: requested only after sign-in (a 401 before sign-in would stick) ---------- */
+let fontsLoaded = false;
+function loadFonts() {
+  if (fontsLoaded || !window.FontFace) return; fontsLoaded = true;
+  [['Thm', 'thmanyahsans-Regular', '400'], ['Thm', 'thmanyahsans-Medium', '500'], ['Thm', 'thmanyahsans-Bold', '700'], ['ThmD', 'thmanyahserifdisplay-Bold', '700']]
+    .forEach(([fam, file, w]) => new FontFace(fam, `url(/api/file?p=assets/fonts/${file}.ttf)`, { weight: w, display: 'swap' }).load().then(f => document.fonts.add(f)).catch(() => { fontsLoaded = false; }));
+}
+
 /* ---------- data ---------- */
 async function load() {
   const r = await api('/api/data');
   if (r.status === 401) { showLogin('Session ended. Sign in again.'); return; }
   if (!r.ok) { toast('Could not load the data', true); return; }
   const j = await r.json();
+  loadFonts();
   D = j.schedule; SHA = j.scheduleSha; INBOX = j.inbox || { items: [] }; ISHA = j.inboxSha; S = D.streams;
   D.notes = D.notes || {};
   $('side').hidden = false; $('main').hidden = false;
