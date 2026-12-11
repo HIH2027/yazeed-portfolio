@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Admin</title>
+<link rel="stylesheet" href="/admin/app.css">
+</head><body>
+<!-- This page holds no personal data. Everything below is loaded from /api after sign-in. -->
+<div class="login" id="login" hidden>
+ <form id="lf" autocomplete="on">
+  <div class="crown" id="lcrown"></div>
+  <h1>Sign in</h1>
+  <label>Username<input id="lu" name="username" autocomplete="username" required></label>
+  <label>Password<input id="lp" name="password" type="password" autocomplete="current-password" required></label>
+  <p class="err" id="le" role="alert"></p>
+  <button class="btn p" type="submit">Sign in</button>
+ </form>
+</div>
+<aside id="side" hidden><div class="crown" id="crown"></div>
+ <div class="me"><b class="ar" id="me-ar"></b><span>Command Center</span></div>
+ <nav id="nav"></nav><div class="pano" id="pano"></div></aside>
+<main id="main" hidden></main>
+<dialog id="dlg"><form class="mf" id="ef" method="dialog"></form></dialog>
+<div class="save" id="save"></div>
+<script src="/admin/ornament.js"></script>
+<script src="/admin/app.js"></script>
+</body></html>
