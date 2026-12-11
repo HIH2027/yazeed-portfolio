@@ -58,7 +58,16 @@ window.DH = (function () {
     for (let m = tx - tw / 3; m < tx + tw / 3 - 4; m += 7) town += `<path d="M${f(m)} ${f(base - th)} h5 v-3 h-1.2 v-2 h-2.6 v2 h-1.2Z" fill="${o.town}"/>`;
     for (let k = 0; k < 3; k++) town += `<path d="M${f(tx - 3)} ${f(base - th + 18 + k * 22)} l3 -6 l3 6Z" fill="#15302A"/>`;
 
-    const sign = '';
+    // entrance letters on a mud plinth with the roundabout curb in front (only when opts.sign is a string)
+    let sign = '';
+    if (typeof o.sign === 'string' && o.sign) {
+      const cx = W * .47, lh = H * .13, pw = H * .62, ph = H * .045, py = base - ph;
+      sign = `<ellipse cx="${f(cx)}" cy="${f(base + H * .02)}" rx="${f(pw * .78)}" ry="${f(H * .035)}" fill="#C97B50"/>` +
+        `<ellipse cx="${f(cx)}" cy="${f(base + H * .02)}" rx="${f(pw * .74)}" ry="${f(H * .024)}" fill="${o.ground}"/>` +
+        `<rect x="${f(cx - pw / 2)}" y="${f(py)}" width="${f(pw)}" height="${f(ph + 2)}" fill="#C98A5E"/>` +
+        `<rect x="${f(cx - pw / 2)}" y="${f(py)}" width="${f(pw)}" height="${f(H * .008)}" fill="#E0A77F"/>` +
+        `<text x="${f(cx)}" y="${f(py - H * .008)}" text-anchor="middle" font-family="'IBM Plex Sans',sans-serif" font-weight="700" font-size="${f(lh)}" letter-spacing="${f(lh * .06)}" fill="#F3EDE2">${o.sign}</text>`;
+    }
 
     // --- date palms: curved tapering trunks, drooping leaf-shaped fronds, a dry skirt ---
     let palms = '';

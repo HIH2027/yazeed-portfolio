@@ -12,13 +12,26 @@
 </head><body>
 <!-- This page holds no personal data. Everything after sign-in is loaded from /api. -->
 <div class="login" id="login" hidden>
+ <header class="lhead">
+  <a class="lhead__mark" href="/">
+   <svg class="lhead__sig" viewBox="80 0 372 172" aria-hidden="true" focusable="false"><path d="M123 105 C 97 139, 113 157, 159 153 C 269 143, 350 131, 444 109 C 350 139, 269 153, 159 161 C 103 167, 89 137, 123 105 Z"/><g transform="skewX(-9)"><text x="410" y="112" font-size="112" text-anchor="end">بن ثنيان</text></g></svg>
+   <span>Yazeed Bin Thnayan</span>
+  </a>
+  <a class="lhead__back" href="/">Back to site</a>
+ </header>
  <div class="login__in">
-  <div class="arch" aria-hidden="true">
-   <svg class="arch__sig" viewBox="80 0 372 172" focusable="false">
-    <path d="M123 105 C 97 139, 113 157, 159 153 C 269 143, 350 131, 444 109 C 350 139, 269 153, 159 161 C 103 167, 89 137, 123 105 Z"/>
-    <g transform="skewX(-9)"><text x="410" y="112" font-size="112" text-anchor="end">بن ثنيان</text></g>
-   </svg>
-   <span class="arch__rx">&#8478;</span>
+  <div class="gate" aria-hidden="true">
+   <div class="gate__crown" id="gcrown"></div>
+   <div class="gate__frame">
+    <div class="gate__win" id="gwin">
+     <svg class="gate__sig" viewBox="80 0 372 172" focusable="false">
+      <path d="M123 105 C 97 139, 113 157, 159 153 C 269 143, 350 131, 444 109 C 350 139, 269 153, 159 161 C 103 167, 89 137, 123 105 Z"/>
+      <g transform="skewX(-9)"><text x="410" y="112" font-size="112" text-anchor="end">بن ثنيان</text></g>
+     </svg>
+     <div class="gate__scene" id="gscene"></div>
+    </div>
+   </div>
+   <div class="gate__step" id="gstep"></div>
   </div>
   <form id="lf" class="label" autocomplete="on">
    <p class="label__rx"><span class="label__mark" aria-hidden="true">&#8478;</span><span>Private · Command Center</span></p>
@@ -31,7 +44,10 @@
    <p class="label__foot"><span class="dot" aria-hidden="true"></span>Encrypted session · signs out after 12 hours</p>
   </form>
  </div>
- <a class="login__back" href="/">← yazeed.space</a>
+ <footer class="lfoot">
+  <span>&copy; 2026 Yazeed Bin Thnayan</span>
+  <span class="lfoot__clock"><span class="dot" aria-hidden="true"></span>Riyadh <time id="lclock" dir="ltr"></time></span>
+ </footer>
 </div>
 <aside id="side" hidden><div class="crown" id="crown"></div>
  <div class="me"><b class="ar" id="me-ar"></b><span>Command Center</span></div>

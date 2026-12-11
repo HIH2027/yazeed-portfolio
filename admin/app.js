@@ -36,7 +36,14 @@ async function boot() {
 }
 function showLogin(msg) {
   $('login').hidden = false; $('side').hidden = true; $('main').hidden = true;
-  $('le').textContent = msg || '';
+  $('le').textContent = msg || ''; $('login').classList.remove('entering');
+  const tick = () => { $('lclock').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit' }).format(new Date()); };
+  tick(); clearInterval(window.__lclock); window.__lclock = setInterval(tick, 20000);
+  if (!$('gscene').innerHTML) {
+    $('gcrown').innerHTML = DH.shurfat('#B4623A', 276, 20);
+    $('gscene').innerHTML = DH.landscape({ w: 520, h: 300, far: '#1E3F37', mid: '#163129', lit: '#36594F', town: '#B4623A', palm: '#8E4A2D', ground: '#B4623A', sign: 'DHURMA' });
+    $('gstep').innerHTML = DH.doorBand(320, 12);
+  }
   $('lu').focus();
 }
 $('lf').addEventListener('submit', async ev => {
@@ -45,7 +52,13 @@ $('lf').addEventListener('submit', async ev => {
   $('lb').disabled = false; $('lb').textContent = 'Sign in';
   if (!r) { $('le').textContent = 'No connection. Try again.'; return; }
   $('lp').value = '';
-  if (r.status === 200) { $('login').hidden = true; await load(); return; }
+  if (r.status === 200) {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $('login').classList.add('entering');
+    await Promise.all([new Promise(res => setTimeout(res, calm ? 0 : 950)), load(true)]);
+    $('login').hidden = true; $('login').classList.remove('entering'); window.scrollTo(0, 0);
+    return;
+  }
   const j = await r.json().catch(() => ({}));
   $('le').textContent = r.status === 429 ? `Too many attempts. Try again in ${Math.ceil((j.retryIn || 60) / 60)} min.` : r.status === 503 ? 'The admin is not set up yet.' : 'Wrong username or password.';
 });
@@ -60,7 +73,7 @@ function loadFonts() {
 }
 
 /* ---------- data ---------- */
-async function load() {
+async function load(keepLogin) {
   const r = await api('/api/data');
   if (r.status === 401) { showLogin('Session ended. Sign in again.'); return; }
   if (!r.ok) { toast('Could not load the data', true); return; }
@@ -68,6 +81,7 @@ async function load() {
   loadFonts();
   D = j.schedule; SHA = j.scheduleSha; INBOX = j.inbox || { items: [] }; ISHA = j.inboxSha; S = D.streams;
   D.notes = D.notes || {};
+  if (!keepLogin) $('login').hidden = true;
   $('side').hidden = false; $('main').hidden = false;
   $('me-ar').textContent = D.meta.owner_ar || '';
   $('crown').innerHTML = DH.shurfat('#B4623A', 230, 16);
