@@ -153,7 +153,7 @@ function vTimeline(E) {
   };
   const lanes = Object.keys(S).filter(k => k !== 'routine').map(k => [k, k === 'break' ? 'Holidays' : S[k].name, k === 'appe' ? (e => e.stream === 'appe' || (e.stream === 'break' && e.id.startsWith('brk'))) : k === 'break' ? (e => e.stream === 'break' && !e.id.startsWith('brk')) : (e => e.stream === k && !e.marker)]);
   return `<h1>Timeline<span class="ar">الخط الزمني</span></h1><p class="lede">December to August. Solid bars are confirmed, striped tentative, dashed pending, dotted suggestions. Click any bar to edit it.</p>
-  <div class="tl"><div class="tl-in"><div class="tm"><div></div>${['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'].map(m => `<div>${m}</div>`).join('')}</div>
+  <p class="tl-hint">Swipe sideways to see all months.</p><div class="tl"><div class="tl-in"><div class="tm"><div></div>${['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'].map(m => `<div>${m}</div>`).join('')}</div>
   <div style="position:relative">${lanes.map(([k, l, f]) => `<div class="tr"><div class="l">${l}</div><div class="t">${E.filter(f || (e => e.stream === k)).map(draw).join('')}</div></div>`).join('')}
   <div style="position:absolute;left:120px;right:0;top:0;bottom:0;pointer-events:none"><div class="now" style="left:${x(ymd(TODAY))}%"></div></div></div></div></div>`;
 }
@@ -161,17 +161,26 @@ function vTimeline(E) {
 function vMonth(E) {
   const m0 = ui.month ? pd(ui.month) : new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), y = m0.getFullYear(), m = m0.getMonth();
   const n = new Date(y, m + 1, 0).getDate(), lead = new Date(y, m, 1).getDay(), cells = Math.ceil((lead + n) / 7) * 7;
+  const sel = ui.day && pd(ui.day).getMonth() === m && pd(ui.day).getFullYear() === y ? ui.day : (TODAY.getMonth() === m && TODAY.getFullYear() === y ? ymd(TODAY) : ymd(new Date(y, m, 1)));
   let g = DOW.map(d => `<div class="h">${d}</div>`).join('');
   for (let c = 0; c < cells; c++) {
     const dd = c - lead + 1; if (dd < 1 || dd > n) { g += '<div class="c o"></div>'; continue; }
     const d = new Date(y, m, dd), r = rot(E, d), b = brk(E, d), ev = onDay(E, d);
-    g += `<div class="c${d.getDay() >= 5 ? ' we' : ''}${b ? ' bk' : ''}${+d === +TODAY ? ' today' : ''}${ev.length ? ' has' : ''}">${r && d.getDay() < 5 ? `<div class="rs" style="background:${S.appe.color}${r.status === 'tentative' ? '88' : ''}" title="${esc(r.title)}"></div>` : ''}<span class="n">${dd}</span><span class="hj">${hj.format(d)}</span>
+    g += `<div class="c${d.getDay() >= 5 ? ' we' : ''}${b ? ' bk' : ''}${+d === +TODAY ? ' today' : ''}${ev.length ? ' has' : ''}${ymd(d) === sel ? ' sel' : ''}" data-day="${ymd(d)}">${r && d.getDay() < 5 ? `<div class="rs" style="background:${S.appe.color}${r.status === 'tentative' ? '88' : ''}" title="${esc(r.title)}"></div>` : ''}<span class="n">${dd}</span><span class="hj">${hj.format(d)}</span>
     ${ev.slice(0, 4).map(e => `<div class="e${e.status === 'tentative' || e.status === 'pending' ? ' i' : ''}${e.status === 'suggested' ? ' s' : ''}${e.rrule ? ' x' : ''}" data-id="${esc(e.id)}" style="--c:${S[e.stream].color}" title="${esc(e.title)}">${tm(e.start) ? tm(e.start) + ' ' : ''}${esc(e.title.replace('Suggested: ', ''))}</div>`).join('')}${ev.length > 4 ? `<div class="e x">+${ev.length - 4}</div>` : ''}</div>`;
   }
   const HM = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { month: 'long' }), h1 = HM.format(new Date(y, m, 1)), h2 = HM.format(new Date(y, m, n));
   return `<h1>Month<span class="ar">${h1 === h2 ? h1 : h1 + ' – ' + h2}</span></h1>
   <div class="mhead"><b>${MONL[m]} ${y}</b><button class="btn" data-m="${ymd(new Date(y, m - 1, 1))}">‹ Prev</button><button class="btn" data-m="${ymd(new Date(TODAY.getFullYear(), TODAY.getMonth(), 1))}">Today</button><button class="btn" data-m="${ymd(new Date(y, m + 1, 1))}">Next ›</button><button class="btn p" data-add="${ymd(new Date(y, m, 1))}">+ Event</button></div>
-  <div class="mg">${g}</div><p class="src" style="margin-top:10px">Green edge: rotation day. Sand: break. Small Arabic numbers: Hijri day (Umm al-Qura). Grey items repeat weekly.</p>`;
+  <div class="mg">${g}</div><p class="src" style="margin-top:10px">Tap a day to see it below. Green edge: rotation day. Sand: break. Small Arabic numbers: Hijri day (Umm al-Qura).</p>
+  <section class="day">${dayAgenda(E, pd(sel))}</section>`;
+}
+function dayAgenda(E, d) {
+  const r = d.getDay() < 5 ? rot(E, d) : null, b = brk(E, d), ev = onDay(E, d);
+  return `<h2>${DOW[d.getDay()]} ${d.getDate()} ${MONL[d.getMonth()]} <small class="ar">${new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long' }).format(d)}</small></h2>
+  ${r ? `<div class="row" data-id="${esc(r.id)}"><span class="d">All day</span><span>${sw('appe')}${esc(r.title)}</span><span></span></div>` : ''}${b ? `<div class="row" data-id="${esc(b.id)}"><span class="d">All day</span><span>${sw('break')}${esc(b.title)}</span><span></span></div>` : ''}
+  ${ev.map(row).join('') || (r || b ? '' : '<p class="lede">Nothing on this day.</p>')}
+  <p style="margin-top:12px"><button class="btn p" data-add="${ymd(d)}">+ Event on this day</button></p>`;
 }
 
 function vWeek(E) {
@@ -284,7 +293,7 @@ function ics(E) {
 /* ---------- events ---------- */
 document.addEventListener('click', async ev => {
   if (!D) return;
-  const t = ev.target.closest('[data-v],[data-id],[data-go],[data-m],[data-w],[data-add],[data-book],[data-x],[data-ix],[data-out]'); if (!t) return;
+  const t = ev.target.closest('[data-v],[data-id],[data-go],[data-m],[data-w],[data-add],[data-book],[data-x],[data-ix],[data-out],[data-day]'); if (!t) return;
   if (t.dataset.out) { logout(); return; }
   if (t.dataset.v) { ui.view = t.dataset.v; render(); window.scrollTo(0, 0); }
   else if (t.dataset.go) { ev.preventDefault(); ui.view = t.dataset.go; render(); }
@@ -305,6 +314,7 @@ document.addEventListener('click', async ev => {
     else { toast('Could not update the suggestion', true); t.disabled = false; }
   }
   else if (t.dataset.id && t.tagName !== 'INPUT') edit(t.dataset.id);
+  else if (t.dataset.day) { ui.day = t.dataset.day; render(); const s = document.querySelector('.day'); if (s && innerWidth < 900) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.classList && ev.target.classList.contains('row') && ev.target.dataset.id) edit(ev.target.dataset.id); });
 document.addEventListener('change', ev => {
