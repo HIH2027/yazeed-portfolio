@@ -43,6 +43,31 @@ window.DH = (function () {
     const far2 = `M${f(W * .55)} ${H} L${f(W * .62)} ${f(H * .50)} Q${f(W * .78)} ${f(H * .44)} ${f(W * .92)} ${f(H * .47)} L${W} ${f(H * .46)} L${W} ${H}Z`;
     const mid = `M0 ${f(H * .62)} C${f(W * .15)} ${f(H * .58)} ${f(W * .30)} ${f(H * .64)} ${f(W * .45)} ${f(H * .63)} S${f(W * .75)} ${f(H * .70)} ${W} ${f(H * .73)} L${W} ${H} L0 ${H}Z`;
 
+    // --- rock detail (opts.rock): a sheer upper face with fluting, a bench, and talus fans below,
+    //     so the escarpment reads as Tuwaiq rock rather than a tree line ---
+    let rock = '';
+    if (o.rock) {
+      const R = o.rock, y1 = H * .43, capT = H * .03;
+      let lower = [];
+      for (let xx = 0; xx <= faceX; xx += W * .02) lower.push([xx, y1 + (r() - .5) * H * .018]);
+      const faceBand = 'M' + top.map(p => `${f(p[0])} ${f(p[1] + capT)}`).join(' L') + ` L${f(faceX)} ${f(H * .28 + capT)} ` + lower.slice().reverse().map(p => `L${f(p[0])} ${f(p[1])}`).join(' ') + 'Z';
+      rock += `<path d="${faceBand}" fill="${R.face}"/>`;
+      // the promontory's end face, in shadow
+      rock += `<path d="M${f(faceX)} ${f(H * .28)} ${face.map(p => `L${f(p[0])} ${f(p[1])}`).join(' ')} L${f(faceX - W * .02)} ${f(H * .56)} L${f(faceX - W * .006)} ${f(y1)}Z" fill="${R.flute}" opacity=".55"/>`;
+      // vertical fluting on the sheer face
+      for (let xx = W * .012; xx < faceX - W * .01; xx += W * (.016 + r() * .014)) {
+        const yt = H * (.27 + (r() - .5) * .02) + capT, yb = y1 - r() * H * .03;
+        rock += `<path d="M${f(xx)} ${f(yt)} L${f(xx + (r() - .5) * W * .004)} ${f(yb)}" stroke="${R.flute}" stroke-width="${f(Math.max(1, W * .0025))}" opacity="${(.35 + r() * .3).toFixed(2)}"/>`;
+      }
+      // the bench, catching light
+      rock += `<path d="M0 ${f(y1)} ${lower.map(p => `L${f(p[0])} ${f(p[1])}`).join(' ')} L${f(faceX)} ${f(y1 + H * .012)} L0 ${f(y1 + H * .012)}Z" fill="${o.lit}" opacity=".7"/>`;
+      // talus fans spilling from the gullies
+      for (let xx = W * .03; xx < faceX - W * .03; xx += W * (.05 + r() * .04)) {
+        const wv = W * (.025 + r() * .025);
+        rock += `<path d="M${f(xx)} ${f(y1 + H * .01)} L${f(xx + wv)} ${f(H * .6)} L${f(xx - wv)} ${f(H * .6)}Z" fill="${R.talus}" opacity=".55"/>`;
+      }
+    }
+
     // --- mud town with crenellated parapets and a tapering watchtower ---
     let town = '';
     const x0 = W * .05, x1 = W * .40;
@@ -50,18 +75,18 @@ window.DH = (function () {
       const bw = W * (.03 + r() * .04), bh = H * (.10 + r() * .12);
       town += `<rect x="${f(xx)}" y="${f(base - bh)}" width="${f(bw)}" height="${f(bh + 2)}" fill="${o.town}"/>`;
       for (let m = xx + 2; m < xx + bw - 6; m += 9) town += `<path d="M${f(m)} ${f(base - bh)} h6 v-2 h-1.5 v-2 h-3 v2 h-1.5Z" fill="${o.town}"/>`;
-      for (let k = 0; k < Math.floor(bw / 14); k++) town += `<path d="M${f(xx + 6 + k * 14)} ${f(base - bh + 10)} l3 -5 l3 5Z" fill="#15302A"/>`;
+      for (let k = 0; k < Math.floor(bw / 14); k++) town += `<path d="M${f(xx + 6 + k * 14)} ${f(base - bh + 10)} l3 -5 l3 5Z" fill="${o.hole || '#15302A'}"/>`;
       xx += bw + W * .004;
     }
     const tx = W * .27, th = H * .42, tw = W * .028;
     town += `<path d="M${f(tx - tw / 2)} ${f(base)} L${f(tx - tw / 3)} ${f(base - th)} L${f(tx + tw / 3)} ${f(base - th)} L${f(tx + tw / 2)} ${f(base)}Z" fill="${o.town}"/>`;
     for (let m = tx - tw / 3; m < tx + tw / 3 - 4; m += 7) town += `<path d="M${f(m)} ${f(base - th)} h5 v-3 h-1.2 v-2 h-2.6 v2 h-1.2Z" fill="${o.town}"/>`;
-    for (let k = 0; k < 3; k++) town += `<path d="M${f(tx - 3)} ${f(base - th + 18 + k * 22)} l3 -6 l3 6Z" fill="#15302A"/>`;
+    for (let k = 0; k < 3; k++) town += `<path d="M${f(tx - 3)} ${f(base - th + 18 + k * 22)} l3 -6 l3 6Z" fill="${o.hole || '#15302A'}"/>`;
 
     // entrance letters on a mud plinth with the roundabout curb in front (only when opts.sign is a string)
     let sign = '';
     if (typeof o.sign === 'string' && o.sign) {
-      const cx = W * .47, lh = H * .13, pw = H * .62, ph = H * .045, py = base - ph;
+      const cx = W * .47, lh = H * (o.signSize || .13), pw = H * .62, ph = H * .045, py = base - ph;
       sign = `<ellipse cx="${f(cx)}" cy="${f(base + H * .02)}" rx="${f(pw * .78)}" ry="${f(H * .035)}" fill="#C97B50"/>` +
         `<ellipse cx="${f(cx)}" cy="${f(base + H * .02)}" rx="${f(pw * .74)}" ry="${f(H * .024)}" fill="${o.ground}"/>` +
         `<rect x="${f(cx - pw / 2)}" y="${f(py)}" width="${f(pw)}" height="${f(ph + 2)}" fill="#C98A5E"/>` +
@@ -98,7 +123,7 @@ window.DH = (function () {
     for (let i = 0; i < 9; i++) { const px = W * (.52 + r() * .46), L = H * (.06 + r() * .05); for (let k = 0; k < 5; k++) { const a = (-160 + k * 35) * Math.PI / 180; palms += `<path d="M${f(px)} ${f(base)} q${f(Math.cos(a) * L * .5)} ${f(-L * .9)} ${f(Math.cos(a) * L)} ${f(Math.sin(a) * L * .4)}" stroke="${o.palm}" stroke-width="2" fill="none"/>`; } }
 
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" style="display:block;width:100%;height:100%">` +
-      `<path d="${far2}" fill="${o.far2}"/><path d="${cliff}" fill="${o.far}"/><path d="${lit}" fill="${o.lit}"/><path d="${mid}" fill="${o.mid}"/>` +
+      `<path d="${far2}" fill="${o.far2}"/><path d="${cliff}" fill="${o.far}"/>${rock}<path d="${lit}" fill="${o.lit}"/><path d="${mid}" fill="${o.mid}"/>` +
       `${palms}${town}${sign}<rect y="${f(base)}" width="${W}" height="${f(H - base)}" fill="${o.ground}"/></svg>`;
   }
   return { N, shurfat, doorBand, landscape };

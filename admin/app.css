@@ -1,4 +1,5 @@
 [hidden]{display:none!important}
+.pano2{display:none}
 /* Yazeed's command center. Same identity as the planner: warm paper, ink-green, Najdi clay,
    crenellated crown, Thmanyah only. Local file; edits saved in this browser (localStorage). */
 :root{--paper:#FBF8F2;--ink:#17221E;--mute:#6E746F;--rule:#E2D9C9;--clay:#B4623A;--green:#1E5E4A;--deep:#15302A;--sand:#EEE4D2;--card:#fff}
@@ -118,6 +119,9 @@ main{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
  body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:start}
  aside{position:sticky;top:0;z-index:5;height:auto;min-width:0;overflow:hidden;box-shadow:0 6px 18px -12px rgba(0,0,0,.5)}
  aside .crown{height:10px}
+ .pano2{display:block;position:absolute;right:0;top:10px;height:42px;width:min(58%,460px);pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%);mask-image:linear-gradient(90deg,transparent,#000 45%);opacity:.95}
+ .me{position:relative;z-index:1}
+ nav{position:relative;z-index:1;background:var(--deep)}
  .me{padding:10px 16px 4px;display:flex;align-items:baseline;gap:12px;border:0}
  .me b{font-size:20px}.me span{font-size:13px}
  .pano{display:none}
@@ -138,6 +142,7 @@ main{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
  .row{grid-template-columns:86px minmax(0,1fr)}.row .st{grid-column:2;justify-self:start}
 }
 @media(max-width:560px){
+ .pano2{display:none}
  h1{font-size:28px}
  .wk{grid-template-columns:minmax(0,1fr)}
  .wd{min-height:0}
@@ -183,7 +188,7 @@ main{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
  box-shadow:inset 0 0 0 1px rgb(0 0 0 / .25)}
 .gate__sig{position:absolute;left:-4%;width:108%;top:14%;direction:ltr;fill:#fff;opacity:.88;transform:rotate(-8deg);overflow:visible}
 .gate__sig text{font-family:'Aref Ruqaa','IBM Plex Sans Arabic',serif;font-weight:700}
-.gate__scene{position:absolute;left:0;right:0;bottom:0;height:58%}
+.gate__scene{position:absolute;left:0;right:0;bottom:0;height:62%}
 .gate__step{height:12px;margin:0 -10px;border-radius:2px;overflow:hidden;box-shadow:0 6px 12px -6px rgb(60 30 10 / .5)}
 .login.entering .gate{transition:transform .9s cubic-bezier(.65,0,.35,1),opacity .9s;transform:scale(4.2);z-index:2}
 .login.entering .label,.login.entering .lhead,.login.entering .lfoot{transition:opacity .35s,transform .35s;opacity:0;transform:translateY(12px)}

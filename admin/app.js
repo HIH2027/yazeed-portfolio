@@ -41,7 +41,7 @@ function showLogin(msg) {
   tick(); clearInterval(window.__lclock); window.__lclock = setInterval(tick, 20000);
   if (!$('gscene').innerHTML) {
     $('gcrown').innerHTML = DH.shurfat('#B4623A', 276, 20);
-    $('gscene').innerHTML = DH.landscape({ w: 520, h: 300, far: '#1E3F37', mid: '#163129', lit: '#36594F', town: '#B4623A', palm: '#8E4A2D', ground: '#B4623A', sign: 'DHURMA' });
+    $('gscene').innerHTML = DH.landscape({ w: 520, h: 300, far: '#A4693F', far2: '#6A432E', mid: '#3A2619', lit: '#DCA676', town: '#D39468', palm: '#25170F', ground: '#B4623A', hole: '#3A2619', sign: 'DHURMA', signSize: .09, rock: { face: '#7C4C2F', flute: '#55311E', talus: '#BE8156' } });
     $('gstep').innerHTML = DH.doorBand(320, 12);
   }
   $('lu').focus();
@@ -86,6 +86,7 @@ async function load(keepLogin) {
   $('me-ar').textContent = D.meta.owner_ar || '';
   $('crown').innerHTML = DH.shurfat('#B4623A', 230, 16);
   $('pano').innerHTML = DH.landscape({ w: 460, h: 240, far: '#24473D', mid: '#1B3830', lit: '#3A6155', town: '#B4623A', palm: '#8E4A2D', ground: '#B4623A', sign: false });
+  $('pano2').innerHTML = DH.landscape({ w: 920, h: 88, far: '#24473D', mid: '#1B3830', lit: '#3A6155', town: '#B4623A', palm: '#8E4A2D', ground: '#B4623A', sign: false });
   render();
 }
 let saveT, saving = false, pendingMsg = [];
