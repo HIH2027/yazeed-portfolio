@@ -277,7 +277,6 @@
       { group: ['Projects', 'المشاريع'], label: ['Open Plants of the Kingdom', 'افتح نباتات المملكة'], hint: 'spssc.vercel.app', run: open('https://spssc.vercel.app') },
       { group: ['Settings', 'الإعدادات'], label: ['Switch theme', 'تبديل المظهر'], run: click('theme-toggle') },
       { group: ['Settings', 'الإعدادات'], label: ['Switch language', 'تبديل اللغة'], hint: 'EN / عربي', run: click('lang-toggle') },
-      { group: ['Contact', 'تواصل'], label: ['Request my CV', 'اطلب سيرتي الذاتية'], run: function () { requestCv(trigger); window.location.href = cvMailto(); } },
       { group: ['Contact', 'تواصل'], label: ['Copy email', 'انسخ البريد'], hint: 'binthnayan@gmail.com', run: function () { copyEmail(trigger); } },
       { group: ['Contact', 'تواصل'], label: ['Open LinkedIn', 'افتح LinkedIn'], run: open('https://www.linkedin.com/in/yazeedbinthnayan') },
       { group: ['Contact', 'تواصل'], label: ['Open X', 'افتح X'], hint: '@Ythnayan', run: open('https://x.com/Ythnayan') }
@@ -373,7 +372,7 @@
       if (event.target === dialog) hide();
     });
 
-    trigger.addEventListener('click', show);
+    trigger.addEventListener('click',()=>{if(innerWidth>760)return show();document.getElementById('quick').showModal()});
     document.querySelectorAll('[data-cmd-open]').forEach(function (el) { el.addEventListener('click', show); });
     input.addEventListener('input', function () { active = 0; render(); });
 
@@ -430,41 +429,6 @@
     };
     if (navigator.clipboard) navigator.clipboard.writeText(EMAIL).then(function () { done(true); }, function () { done(false); });
     else done(false);
-  }
-
-  /* ── CV request ───────────────────────────────────────────────
-     Opens the visitor's mail app with a pre-filled request in the
-     page's language, and copies the address at the same moment: on
-     a computer with no mail app set up, the link can do nothing,
-     and the copied address is the way through. */
-
-  var CV_MAIL = {
-    en: {
-      subject: 'CV request',
-      body: "Hi Yazeed,\n\nI'd like to request your CV.\n\nName:\nOrganisation:\nRole:\n\nThanks,"
-    },
-    ar: {
-      subject: 'طلب السيرة الذاتية',
-      body: 'مرحبًا يزيد،\n\nأودّ طلب سيرتك الذاتية.\n\nالاسم:\nالجهة:\nالوظيفة:\n\nشكرًا،'
-    }
-  };
-
-  function cvMailto() {
-    var t = CV_MAIL[root.dataset.lang === 'ar' ? 'ar' : 'en'];
-    return 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(t.subject) + '&body=' + encodeURIComponent(t.body);
-  }
-
-  function requestCv(anchor) {
-    copyEmail(anchor, ['Opening your email app · address copied', 'جارٍ فتح تطبيق البريد · تم نسخ العنوان']);
-  }
-
-  function initCvRequest() {
-    document.querySelectorAll('[data-cv-request]').forEach(function (link) {
-      link.addEventListener('click', function () {
-        link.href = cvMailto();   // the browser follows the updated href on this same click
-        requestCv(link);
-      });
-    });
   }
 
   function initCopyEmail() {
@@ -530,7 +494,6 @@
     initCardGlow,
     initCommandMenu,
     initCopyEmail,
-    initCvRequest,
     initDock,
     initClock,
     initLanguage,
@@ -547,4 +510,32 @@
       console.error('[portfolio] ' + init.name + ' failed', error);
     }
   });
+})();
+
+;
+
+(()=>{const w=document.querySelector('.ws');w.onclick=e=>{let b=e.target.closest('button');if(!b)return;
+b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+let f=w.querySelector('[data-focus][aria-pressed=true]').dataset.focus,p=w.querySelector('[data-part][aria-pressed=true]').dataset.part;
+w.querySelectorAll('details').forEach(x=>{x.hidden=x.dataset.row!==p||(f!=='0'&&x.dataset.key!==f);x.open=!x.hidden&&(f!=='0'||x.dataset.key==='1')})}})()
+
+;
+
+(()=>{
+const $=s=>document.querySelector(s), quick=$('#quick'),motion=matchMedia('(prefers-reduced-motion: reduce)');
+quick.onclick=e=>{if(e.target===quick||e.target.closest('a'))quick.close()};
+const lang=$('#lang-toggle'),refresh=()=>{$('#cmd-open').setAttribute('aria-controls',innerWidth<=760?'quick':'cmd');$('#cmd-open').setAttribute('aria-label',document.documentElement.lang==='ar'?'القائمة':'Menu')};
+refresh();addEventListener('resize',refresh);
+lang.addEventListener('click',()=>{refresh();if(!motion.matches)$('main').animate([{opacity:.55},{opacity:1}],{duration:220})});
+if(motion.matches)return;
+const io=new IntersectionObserver(entries=>entries.forEach(({target, isIntersecting})=>{
+ if(!isIntersecting)return;io.unobserve(target);
+ if(target.matches('.facts strong')){
+ const last=target.textContent,number=parseInt(last),start=performance.now();
+ function step(now){let t=Math.min(1,Math.max(0,(now-start)/580));target.textContent=t===1?last:last.replace(/[0-9]+/,Math.round(number*(1-(1-t)**3)));if(t<1)requestAnimationFrame(step)}
+ requestAnimationFrame(step);return}
+ target.animate([{opacity:.12,translate:'0 13px'},{opacity:1,translate:'0 0'}],{duration:400,easing:'cubic-bezier(.22,1,.36,1)'});
+}),{threshold:.04});
+document.querySelectorAll('.section__head,.card,.rows>li,.facts li:not(.winner) strong,.chartNote,.contact__box').forEach(el=>io.observe(el));
+let pending=false;addEventListener('scroll',()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;$('.hero__portrait').style.translate='0 '+Math.min(9,Math.max(0,scrollY*.035))+'px'})},{passive:true});
 })();
